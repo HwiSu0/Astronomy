@@ -226,7 +226,7 @@ export const GENERATORS = [
 export function parseAnswer(str, kind) {
   const s = String(str).trim().replace(/[−–]/g, '-');
   if (!s) return NaN;
-  if (/^[+-]?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  if (/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s)) return parseFloat(s);
   const neg = s.startsWith('-');
   const nums = s.replace(/^[+-]/, '').match(/\d+(\.\d+)?/g);
   if (!nums) return NaN;

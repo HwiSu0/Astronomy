@@ -2,140 +2,22 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Astronomy Lab · 천문학 학습 프로그램</title>
-  <meta name="description" content="천구와 좌표계(지평·적도·황도·은하)를 3D로 탐구하고, 내행성·외행성의 운동과 케플러 법칙을 시뮬레이션하는 천문학 학습 프로그램.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>별지기 천문대 · 천문학 학습 게임</title>
+  <meta name="description" content="천문학을 익히며 나만의 천문대를 키우고, 역사 속 천문학자들의 코스튬을 모으는 학습 게임. 천구·좌표계·일주운동·행성·달·케플러 법칙, 천문 올림피아드 수준까지.">
+  <meta name="theme-color" content="#060914">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    /* 첫 화면 천구 그림 (좌표계 색은 style.css 변수) */
-    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; align-items: center; }
-    .hero-fig { margin: 0; }
-    .hero-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .hero-fig figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; }
-    .hero-fig path, .hero-fig line { fill: none; stroke-width: 2; }
-    .hero-fig .sphere { fill: #eaf0f9; stroke: #2f323b; stroke-width: 1.5; }
-    .hero-fig .hor-plane { fill: rgba(29, 138, 80, 0.08); }
-    .hero-fig .hor { stroke: var(--hor); stroke-width: 2.4; }
-    .hero-fig .eq { stroke: var(--eq); }
-    .hero-fig .ecl { stroke: var(--ecl); }
-    .hero-fig .back { stroke-dasharray: 4 4; opacity: 0.45; stroke-width: 1.5; }
-    .hero-fig .axis { stroke: var(--eq); stroke-width: 1.4; stroke-dasharray: 6 4; }
-    .hero-fig .zen { stroke: #6b6e7a; stroke-width: 1.2; stroke-dasharray: 3 4; }
-    .hero-fig .phi { stroke: var(--ecl); stroke-width: 3.2; }
-    .hero-fig .pt { fill: #23252d; } .hero-fig .pt-eq { fill: var(--eq); } .hero-fig .pt-hor { fill: var(--hor); }
-    .hero-fig text { font-family: var(--font); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: #f4f3ef; stroke-width: 4px; stroke-linejoin: round; }
-    .hero-fig .t { fill: #23252d; } .hero-fig .t-eq { fill: #b52a2a; } .hero-fig .t-ecl { fill: #8a5a00; } .hero-fig .t-hor { fill: #17703f; }
-    @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; gap: 24px; }
-      .hero-fig { max-width: 320px; margin: 0 auto; }
-    }
-  </style>
+  <link rel="stylesheet" href="css/game.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
 </head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="9.4" ry="3.4" transform="rotate(-23.4 12 12)" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg><span>Astronomy Lab</span></a>
-    <nav class="nav">
-      <a href="celestial.html">천구·좌표계</a>
-      <a href="planets.html">행성의 운동</a>
-      <a href="moon.html">달의 운동</a>
-      <a href="kepler.html">케플러 법칙</a>
-      <a href="training.html">적경·적위 훈련</a>
-      <a href="notes.html">개념 노트</a>
-    </nav>
-  </header>
-  <main class="page">
-    <section class="hero">
-      <div class="hero-text">
-      <p class="eyebrow">하이탑 지구과학Ⅱ ‘행성의 운동’ · 천문 올림피아드 심화</p>
-      <h1>하늘을 보면 천구가 보이도록</h1>
-      <p>천구의 구성 요소와 지평·적도·황도·은하 좌표계를 3D로 직접 돌려 보고, 위도와 시각을 바꾸며 일주 운동을 관찰하고, 내행성·외행성의 운동을 실제 날짜로 시뮬레이션합니다. 교과서의 기본 개념부터 올림피아드 수준의 계산까지 한곳에서 연습할 수 있습니다.</p>
-      <div class="row">
-        <a class="btn primary" href="celestial.html?step=1">학습 가이드로 시작하기</a>
-        <a class="btn" href="training.html?mode=find">적경·적위 훈련</a>
-      </div>
-      </div>
-      <figure class="hero-fig" aria-label="천구 모형 그림: 지평선, 천구의 적도, 황도, 천구 북극">
-        <svg viewBox="0 0 360 350" role="img">
-          <circle class="sphere" cx="180" cy="175" r="140"/>
-          <ellipse class="hor-plane" cx="180" cy="175" rx="140" ry="34"/>
-          <g transform="rotate(-29.0 180 175)"><path class="ecl back" d="M 40 175 A 140 36 0 0 1 320 175"/><path class="ecl" d="M 40 175 A 140 36 0 0 0 320 175"/></g>
-          <g transform="rotate(-52.4 180 175)"><path class="eq back" d="M 40 175 A 140 32 0 0 1 320 175"/><path class="eq" d="M 40 175 A 140 32 0 0 0 320 175"/></g>
-          <g transform="rotate(0.0 180 175)"><path class="hor back" d="M 40 175 A 140 34 0 0 1 320 175"/><path class="hor" d="M 40 175 A 140 34 0 0 0 320 175"/></g>
-          <line class="axis" x1="304.2" y1="270.7" x2="55.8" y2="79.3"/>
-          <line class="zen" x1="180" y1="35" x2="180" y2="175"/>
-          <path class="phi" d="M 40 175 A 140 140 0 0 1 69.1 89.6"/>
-          <circle class="pt-eq" cx="69.1" cy="89.6" r="4.5"/>
-          <circle class="pt" cx="180" cy="35" r="4"/>
-          <circle class="pt" cx="180" cy="175" r="3.5"/>
-          <circle class="pt-hor" cx="40" cy="175" r="4"/>
-          <circle class="pt-hor" cx="320" cy="175" r="4"/>
-          <text class="t" x="188" y="27">천정 Z</text>
-          <text class="t-eq" x="61.1" y="79.6" text-anchor="end">천구 북극 P</text>
-          <text class="t-ecl" x="32" y="123" text-anchor="end">h = φ</text>
-          <text class="t-hor" x="32" y="180" text-anchor="end">N</text>
-          <text class="t-hor" x="328" y="180">S</text>
-          <text class="t-hor" x="180" y="227" text-anchor="middle">지평선</text>
-          <text class="t-eq" x="271.4" y="60.1">천구의 적도</text>
-          <text class="t-ecl" x="310.4" y="107.1">황도</text>
-        </svg>
-        <figcaption>서울(φ = 37.6°)의 천구: 천구 북극의 고도는 위도와 같다</figcaption>
-      </figure>
-    </section>
-
-    <div class="cards">
-      <a class="card" href="celestial.html">
-        <span class="num">01 — 3D 실험실</span><h3>천구와 좌표계</h3>
-        <p>3D 천구에서 지평·적도·황도·은하 좌표계를 겹쳐 보고, 별을 클릭해 고도·방위각·적경·적위·시간각을 호(arc)로 확인합니다. 위도·날짜·시각을 바꾸면 일주 운동 궤적이 그려집니다.</p>
-        <div class="tags">15단계 학습 가이드 · 관측자 시점 · 일주 궤적 · 천문 삼각형 · 세차 운동</div>
-      </a>
-      <a class="card" href="planets.html">
-        <span class="num">02 — 2D 실험실</span><h3>행성의 운동</h3>
-        <p>내합·외합·최대 이각, 충·합·구를 실제 궤도(JPL 궤도 요소)로 계산합니다. 시선이 별자리 띠에 그리는 겉보기 위치로 순행·역행·유를 이해하고, 금성의 위상 변화를 확인합니다.</p>
-        <div class="tags">역행 원리 그림 · 지구 중심 궤적 · 다가오는 현상 날짜 · 회합 주기</div>
-      </a>
-      <a class="card" href="moon.html">
-        <span class="num">03 — 2D 실험실</span><h3>달의 운동</h3>
-        <p>실제 날짜의 달 위상, 서울의 월출·남중·월몰 시각, 항성월과 삭망월의 차이, 백도와 교점, 앞으로 일어날 일식·월식(서울 관측 가능 여부)을 계산합니다.</p>
-        <div class="tags">위상과 뜨는 시각 · 항성월·삭망월 · 일식·월식 목록 · 사로스·식년</div>
-      </a>
-      <a class="card" href="kepler.html">
-        <span class="num">04 — 2D 실험실</span><h3>케플러 법칙</h3>
-        <p>이심률과 긴반지름을 바꾸며 면적 속도 일정 법칙을 확인하고, 평균·이심·진근점 이각과 활력 방정식으로 속력을 계산합니다.</p>
-        <div class="tags">케플러 방정식 · 활력 방정식 · 조화 법칙 그래프</div>
-      </a>
-      <a class="card" href="training.html">
-        <span class="num">05 — 훈련</span><h3>적경·적위 훈련</h3>
-        <p>무작위 밤하늘에서 주어진 적경·적위를 찾아 클릭하고, 표시된 별의 좌표를 읽어 냅니다. 값이 매번 바뀌는 계산 문제(기본·심화)와 개념 퀴즈도 있습니다.</p>
-        <div class="tags">하늘에서 찾기 · 좌표 읽기 · 계산 문제 33종 · 개념 퀴즈</div>
-      </a>
-      <a class="card" href="notes.html">
-        <span class="num">06 — 읽기</span><h3>개념 노트</h3>
-        <p>천구 → 좌표계 → 일주·연주 운동 → 행성의 운동 → 달의 운동 → 실전 관측 순서로 정리한 노트. 구면 삼각법, 좌표 변환 행렬, 유의 조건, 케플러 방정식 등 심화 내용을 포함합니다.</p>
-        <div class="tags">기본 + 심화 · 예제와 풀이 · 밝은 별 목록</div>
-      </a>
-    </div>
-
-    <h2 class="section-title">추천 학습 순서</h2>
-    <ol class="path">
-      <li><b>천구의 구성 요소</b><span>가이드 1~3단계: 천정, 지평선, 천구의 극, 자오선. 위도를 바꾸며 h<sub>P</sub> = φ 확인</span></li>
-      <li><b>좌표계 익히기</b><span>가이드 4~6, 11~12단계: 지평·적도·황도·은하 좌표계와 시간각·항성시</span></li>
-      <li><b>일주·연주 운동</b><span>가이드 7~10단계: 방향별·위도별 일주 운동, 태양의 연주 운동, 항성일</span></li>
-      <li><b>행성의 운동</b><span>행성 실험실: 금성(내행성)과 화성(외행성)의 위치 관계, 역행, 회합 주기</span></li>
-      <li><b>달의 운동</b><span>가이드 16단계와 달 실험실: 위상과 월출 시각, 삭망월, 백도와 일식·월식</span></li>
-      <li><b>심화</b><span>천문 삼각형, 세차 운동, 케플러 방정식, 개념 노트의 보라색 상자</span></li>
-      <li><b>실전 훈련</b><span>좌표 찾기·읽기 훈련으로 실제 하늘에서 적경·적위를 쓰는 감각 익히기</span></li>
-    </ol>
-
-    <h2 class="section-title">사용 팁</h2>
-    <div class="tips">
-      <div><h3>조작</h3><p>천구 모형: 끌어서 회전, 휠로 확대 · 관측자 시점: 끌어서 둘러보기, 휠로 시야 조절 · <kbd>Space</kbd> 재생/정지, <kbd>←</kbd><kbd>→</kbd> 10분 이동(<kbd>Shift</kbd> 1시간)</p></div>
-      <div><h3>좌표 읽기</h3><p>빈 하늘 위에 마우스를 올리면 그 지점의 고도·방위각·적경·적위·시간각(그리고 켜 둔 황도·은하 좌표)이 왼쪽 아래에 표시됩니다.</p></div>
-      <div><h3>기기</h3><p>PC와 태블릿 브라우저(크롬, 엣지, 사파리)에서 동작합니다. 3D 화면은 WebGL을 사용하므로 그래픽 가속이 켜져 있어야 합니다.</p></div>
-    </div>
-    <footer class="foot">Astronomy Lab — 교육용 천문 시뮬레이션. 별 위치: J2000.0 밝은 별 목록 · 행성 위치: JPL 근사 궤도 요소 · 3D: three.js</footer>
-  </main>
+<body class="game">
+  <div id="app"><p style="padding:40px;text-align:center;color:#9aa5cc">별지기 천문대를 여는 중…</p></div>
+  <noscript><p style="padding:40px;text-align:center">이 게임은 자바스크립트가 필요합니다.</p></noscript>
+  <script type="module" src="js/game/main.js"></script>
 </body>
 </html>
