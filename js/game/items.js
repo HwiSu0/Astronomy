@@ -269,6 +269,7 @@ export function makeBoard(st, extra = 0) {
   const n = Math.min(6, 3 + skills.length);
   const weights = skills.map((k) => (100 - (st.mastery[k] || 0)) + 10 + (st.practiced[k] ? 0 : 25));
   const reqs = [];
+  const usedClients = new Set(); // 같은 날 같은 의뢰인이 두 번 오지 않게
   for (let i = 0; i < n; i++) {
     const tot = weights.reduce((a, b) => a + b, 0);
     let r = rnd() * tot, j = 0;
@@ -278,10 +279,13 @@ export function makeBoard(st, extra = 0) {
     let d = diffFor(st.mastery[skill] || 0);
     if (d < 3 && rnd() < 0.25) d++;
     if (d > 1 && rnd() < 0.2) d--;
-    const cl = CLIENTS[skill][Math.floor(rnd() * CLIENTS[skill].length)];
+    const fresh = CLIENTS[skill].filter((c) => !usedClients.has(c[1]));
+    const pool = fresh.length ? fresh : CLIENTS[skill];
+    const cl = pool[Math.floor(rnd() * pool.length)];
+    usedClients.add(cl[1]);
     const items = pickItems(skill, d, d === 1 ? 3 : 4, rnd, true);
     reqs.push({
-      id: `${date}-${extra}-${i}`, kind: 'daily', skill, d, icon: cl[0], client: cl[1], title: cl[2], items,
+      id: `${date}-${extra}-${i}`, kind: 'daily', skill, d, icon: skill, client: cl[0], title: cl[1], items,
       reward: { xp: 0, dust: 10 + 10 * d }, status: 'open',
     });
   }
@@ -289,7 +293,7 @@ export function makeBoard(st, extra = 0) {
 }
 export function practiceRequest(st, skill) {
   const d = diffFor(st.mastery[skill] || 0);
-  return { id: `practice-${Date.now()}`, kind: 'practice', skill, d, icon: SKILLS[skill].icon, client: '자율 연습', title: `${SKILLS[skill].ko} 연습`, items: pickItems(skill, d, 4), reward: { dust: 5 + 5 * d }, status: 'open' };
+  return { id: `practice-${Date.now()}`, kind: 'practice', skill, d, icon: skill, client: '자율 연습', title: `${SKILLS[skill].ko} 연습`, items: pickItems(skill, d, 4), reward: { dust: 5 + 5 * d }, status: 'open' };
 }
 export function examRequest(st) {
   const next = TIERS[st.tier + 1];
@@ -311,6 +315,6 @@ export function mentorRequest(id) {
   const m = MENTORS[id], c = m.challenge;
   const items = [];
   for (let i = 0; i < c.n; i++) items.push(pickItems(c.skills[i % c.skills.length], c.d, 1, Math.random, i === 0)[0]);
-  return { id: `mentor-${id}-${Date.now()}`, kind: 'mentor', mentor: id, skill: c.skills[0], d: c.d, icon: '🎓', client: m.ko, title: `${m.ko}의 도전`, items, reward: { dust: 0 }, status: 'open', pass: 0.75 };
+  return { id: `mentor-${id}-${Date.now()}`, kind: 'mentor', mentor: id, skill: c.skills[0], d: c.d, icon: 'mentor', client: m.ko, title: `${m.ko}의 도전`, items, reward: { dust: 0 }, status: 'open', pass: 0.75 };
 }
 export { dateStr };

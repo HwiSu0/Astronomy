@@ -1,11 +1,11 @@
-# ✦ 별지기 천문대 — 천문학 학습 게임
+# 별지기 천문대 — 천문학 학습 게임
 
 천문학을 공부하며 **나만의 천문대를 키우고**, 역사 속 **천문학자들의 코스튬**을 모으는 학습 게임입니다.
 하이탑 지구과학Ⅱ ‘행성의 운동’ 단원에서 시작해 **천문 올림피아드 수준**(구면 삼각법, 좌표 변환, 유의 조건, 케플러 방정식, 식의 조건 등)까지 다룹니다.
 
 > 목표: 실제 밤하늘을 볼 때 천구의 구성 요소를 떠올리고, 적경·적위를 능숙하게 사용하는 것
 
-▶ **바로 플레이**: https://hwisu0.github.io/Astronomy/
+**바로 플레이**: https://hwisu0.github.io/Astronomy/
 
 ## 게임 구조
 
@@ -19,6 +19,7 @@
 | **천문대 장비** | 맨눈 관측터 → 간의대 → 혼천의 → 갈릴레이 망원경 → 행성 관측실 → 케플러 망원경 → 칠정산 역법실 → 대형 반사 망원경 → 우주 망원경. 별가루 + 티어 조건으로 들이며, 새 개념의 의뢰가 열린다 |
 | **손님 천문학자** | 장비를 들이면 히파르코스·장영실·홍대용·갈릴레이·코페르니쿠스·케플러·이순지·캐롤라인 허셜·허블이 찾아와 강의하고, 도전(4~5문제)을 통과하면 자신의 **코스튬(모자·옷·손 아이템)**을 준다 |
 | **옷장·상점** | 코스튬 39종(천문학자 의상, 레벨 보상, 상점 아이템). SD 캐릭터에 겹쳐 입힌다 |
+| **화면** | 다른 페이지와 같은 밝은 종이 테마. 메뉴·개념·티어 아이콘은 선 아이콘(SVG)이고, 천문대 풍경과 3D 하늘 미션만 밤하늘 그림이다 |
 | **관측소·도서관** | 3D 천구·행성·달·케플러 실험실, 자유 훈련장, 개념 노트를 자유 탐구용으로 그대로 사용 |
 
 ### 개념 10가지
@@ -43,7 +44,7 @@
 GitHub Pages(위 주소)에서 바로 플레이할 수 있습니다. 내 컴퓨터에서는 ES 모듈 때문에 파일을 더블클릭하면 안 되고, 로컬 서버로 엽니다.
 
 ```bash
-python -m http.server 8000   # 저장소 폴더에서 실행 후 http://localhost:8000
+python -m http.server 8000   # 저장소 폴더에서 실행 후 http://localhost:8000 (Windows: py -3 -m http.server 8000)
 ```
 Windows에서는 `start-server.bat`을 더블클릭해도 됩니다. 인터넷 연결이 필요합니다(three.js, KaTeX, 글꼴 CDN).
 
@@ -58,19 +59,22 @@ Windows에서는 `start-server.bat`을 더블클릭해도 됩니다. 인터넷 �
 
 ```
 index.html               게임
+css/style.css            공통 스타일 (밝은 종이 테마, 색·글꼴 변수)
 css/game.css             게임 화면 스타일 (css/style.css 위에)
 js/game/data.js          개념·티어·장비·천문학자·코스튬 정의
 js/game/state.js         저장·백업 코드, 경험치·숙련도·티어 규칙
 js/game/avatar.js        SD 캐릭터·코스튬·천문대 풍경 (SVG)
 js/game/items.js         문제 은행 태그, 의뢰·승급 시험·손님 도전 구성
 js/game/sky.js           3D 하늘 미션
+js/game/icons.js         게임 화면용 선 아이콘 (SVG)
 js/game/main.js          게임 화면
 js/astro.js              천문 계산 엔진 (시간, 좌표, 태양·달·행성, 식)
 js/problems.js           계산 문제 생성기, 개념 퀴즈
-js/skyscene.js           3D 천구 엔진 (three.js)
+js/skyscene.js           3D 천구 엔진 (three.js) — 천구 모형은 밝은 바탕, 관측자 시점은 밤하늘
+js/labels.js             2D 캔버스 라벨 도우미 (라벨끼리 겹치지 않는 자리 찾기)
 celestial/planets/moon/kepler/training/notes (.html, js/*.js)   관측소 실험실
 ```
 
 ## 라이선스
 
-교육 목적으로 자유롭게 사용·수정할 수 있습니다. three.js(MIT), KaTeX(MIT), Pretendard(OFL)를 CDN으로 사용합니다.
+교육 목적으로 자유롭게 사용·수정할 수 있습니다. three.js(MIT), KaTeX(MIT)와 Google Fonts의 IBM Plex Sans KR·IBM Plex Mono·Noto Serif KR(OFL)을 CDN으로 사용합니다.

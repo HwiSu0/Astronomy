@@ -2,31 +2,31 @@
 //  data.js — 별지기 천문대: 개념(숙련도), 티어, 장비, 손님(천문학자), 코스튬
 // =====================================================================
 
-/** 숙련도를 기록하는 개념 10가지 */
+/** 숙련도를 기록하는 개념 10가지 (icon: icons.js의 이름, color: 밝은 바탕용 진한 색) */
 export const SKILLS = {
-  celestial: { ko: '천구의 구조', icon: '🌐', color: '#7fb2ff', desc: '천정·천저, 지평선, 천구의 극·적도, 자오선·묘유선, 대원과 소원' },
-  horizon: { ko: '지평좌표', icon: '🧭', color: '#5be39a', desc: '고도·방위각, 천정 거리, 남중 고도' },
-  equatorial: { ko: '적도좌표·항성시', icon: '⏱️', color: '#ff8f8f', desc: '적경·적위, 시간각, 항성시 H = LST − α' },
-  diurnal: { ko: '일주 운동과 위도', icon: '🔄', color: '#ffb067', desc: '방향별·위도별 일주 운동, 주극성·출몰 조건' },
-  annual: { ko: '연주 운동과 시간', icon: '☀️', color: '#ffd166', desc: '황도, 태양의 적위 변화, 항성일·태양일, 시간 체계' },
-  sphtrig: { ko: '구면삼각법·좌표 변환', icon: '📐', color: '#40c4ff', desc: '천문 삼각형, 출몰 시각·방위, 고도·방위각 계산' },
-  moon: { ko: '달과 식', icon: '🌓', color: '#e8e4d4', desc: '위상, 월출, 항성월·삭망월, 일식·월식, 사로스' },
-  planets: { ko: '행성의 운동', icon: '🪐', color: '#ff9e6e', desc: '위치 관계, 회합 주기, 순행·역행·유, 궤도 반지름' },
-  kepler: { ko: '케플러 법칙·궤도', icon: '⭕', color: '#c3a6ff', desc: '타원 궤도, 면적 속도, 조화 법칙, 활력 방정식' },
-  eclgal: { ko: '황도·은하좌표·세차', icon: '🌌', color: '#d08cff', desc: '황경·황위, 은경·은위, 세차 운동' },
+  celestial: { ko: '천구의 구조', icon: 'celestial', color: '#2648a8', desc: '천정·천저, 지평선, 천구의 극·적도, 자오선·묘유선, 대원과 소원' },
+  horizon: { ko: '지평좌표', icon: 'horizon', color: '#1d8a50', desc: '고도·방위각, 천정 거리, 남중 고도' },
+  equatorial: { ko: '적도좌표·항성시', icon: 'equatorial', color: '#cf3434', desc: '적경·적위, 시간각, 항성시 H = LST − α' },
+  diurnal: { ko: '일주 운동과 위도', icon: 'diurnal', color: '#d4650c', desc: '방향별·위도별 일주 운동, 주극성·출몰 조건' },
+  annual: { ko: '연주 운동과 시간', icon: 'annual', color: '#b07a00', desc: '황도, 태양의 적위 변화, 항성일·태양일, 시간 체계' },
+  sphtrig: { ko: '구면삼각법·좌표 변환', icon: 'sphtrig', color: '#0b7fb0', desc: '천문 삼각형, 출몰 시각·방위, 고도·방위각 계산' },
+  moon: { ko: '달과 식', icon: 'moon', color: '#7d7468', desc: '위상, 월출, 항성월·삭망월, 일식·월식, 사로스' },
+  planets: { ko: '행성의 운동', icon: 'planets', color: '#a8743c', desc: '위치 관계, 회합 주기, 순행·역행·유, 궤도 반지름' },
+  kepler: { ko: '케플러 법칙·궤도', icon: 'kepler', color: '#23918f', desc: '타원 궤도, 면적 속도, 조화 법칙, 활력 방정식' },
+  eclgal: { ko: '황도·은하좌표·세차', icon: 'eclgal', color: '#7a45c4', desc: '황경·황위, 은경·은위, 세차 운동' },
 };
 export const SKILL_KEYS = Object.keys(SKILLS);
 
 /** 티어: 다음 티어로 오르려면 req의 숙련도를 모두 채우고 승급 시험에 합격해야 한다 */
 export const TIERS = [
-  { ko: '티끌', en: 'Dust', icon: '✧', color: '#9aa5cc', req: null },
-  { ko: '소행성', en: 'Asteroid', icon: '☄️', color: '#b9a48a', req: { celestial: 40, horizon: 40 } },
-  { ko: '위성', en: 'Moon', icon: '🌙', color: '#d8dbe8', req: { celestial: 50, horizon: 50, equatorial: 45, diurnal: 45 } },
-  { ko: '행성', en: 'Planet', icon: '🪐', color: '#7fd1ff', req: { celestial: 55, horizon: 55, equatorial: 55, diurnal: 55, annual: 45, moon: 40, planets: 35 } },
-  { ko: '항성', en: 'Star', icon: '⭐', color: '#ffd166', req: { celestial: 60, horizon: 60, equatorial: 60, diurnal: 60, annual: 55, sphtrig: 45, moon: 55, planets: 55, kepler: 40 } },
-  { ko: '거성', en: 'Giant', icon: '🔴', color: '#ff8a65', req: { celestial: 65, horizon: 65, equatorial: 65, diurnal: 65, annual: 65, sphtrig: 60, moon: 65, planets: 65, kepler: 60, eclgal: 40 } },
-  { ko: '성운', en: 'Nebula', icon: '🌫️', color: '#d08cff', req: Object.fromEntries(SKILL_KEYS.map((k) => [k, 75])) },
-  { ko: '은하', en: 'Galaxy', icon: '🌌', color: '#8fb6ff', req: Object.fromEntries(SKILL_KEYS.map((k) => [k, 85])) },
+  { ko: '티끌', en: 'Dust', icon: 't_dust', color: '#72747f', req: null },
+  { ko: '소행성', en: 'Asteroid', icon: 't_asteroid', color: '#8a6d4a', req: { celestial: 40, horizon: 40 } },
+  { ko: '위성', en: 'Moon', icon: 't_moon', color: '#5a6478', req: { celestial: 50, horizon: 50, equatorial: 45, diurnal: 45 } },
+  { ko: '행성', en: 'Planet', icon: 't_planet', color: '#0b7fb0', req: { celestial: 55, horizon: 55, equatorial: 55, diurnal: 55, annual: 45, moon: 40, planets: 35 } },
+  { ko: '항성', en: 'Star', icon: 't_star', color: '#a86a00', req: { celestial: 60, horizon: 60, equatorial: 60, diurnal: 60, annual: 55, sphtrig: 45, moon: 55, planets: 55, kepler: 40 } },
+  { ko: '거성', en: 'Giant', icon: 't_giant', color: '#c2452a', req: { celestial: 65, horizon: 65, equatorial: 65, diurnal: 65, annual: 65, sphtrig: 60, moon: 65, planets: 65, kepler: 60, eclgal: 40 } },
+  { ko: '성운', en: 'Nebula', icon: 't_nebula', color: '#7a45c4', req: Object.fromEntries(SKILL_KEYS.map((k) => [k, 75])) },
+  { ko: '은하', en: 'Galaxy', icon: 't_galaxy', color: '#2648a8', req: Object.fromEntries(SKILL_KEYS.map((k) => [k, 85])) },
 ];
 export const DIVISIONS = ['Ⅲ', 'Ⅱ', 'Ⅰ'];
 
@@ -227,18 +227,18 @@ export const LOOK = {
   eyes: ['round', 'smile'],
 };
 
-/** 의뢰인 */
+/** 의뢰인 [이름, 의뢰 제목] */
 export const CLIENTS = {
-  celestial: [['🧑‍🌾', '이웃 농부', '밤하늘 길잡이 부탁'], ['🧒', '동네 꼬마', '하늘에 그어진 선이 궁금해요'], ['📷', '별 사진가', '촬영 구도를 잡아 주세요']],
-  horizon: [['🔭', '망원경 동호회', '망원경을 겨눌 곳을 알려 주세요'], ['🧭', '등산객', '별로 방향 찾기'], ['📷', '별 사진가', '고도와 방위를 맞춰 주세요']],
-  equatorial: [['⏱️', '관상감 시간 관리관', '항성시 계산 의뢰'], ['🗺️', '성도 제작자', '별의 주소를 읽어 주세요'], ['🛰️', '위성 추적팀', '적경·적위로 위치 확인']],
-  diurnal: [['⛵', '항해사', '밤바다에서 길 찾기'], ['🏔️', '고산 관측소', '지지 않는 별 찾기'], ['🌍', '세계 여행자', '위도마다 다른 하늘']],
-  annual: [['📅', '달력 편찬관', '해의 길과 계절'], ['🌻', '해바라기 농장', '해가 가장 높이 뜨는 날'], ['🕰️', '해시계 장인', '태양시와 항성시']],
-  sphtrig: [['📐', '측량 기사', '구면 삼각형 풀이'], ['🛳️', '원양 항해사', '천측 항법 계산'], ['🏛️', '천문대 연구원', '좌표 변환 의뢰']],
-  moon: [['🎑', '한가위 준비위원회', '보름달 예보'], ['🌊', '어촌 계장', '달과 물때'], ['🌘', '일식 원정대', '식 예보 의뢰']],
-  planets: [['🪐', '행성 관측 동아리', '행성이 거꾸로 가요!'], ['📜', '고천문 연구가', '옛 기록 속 행성'], ['🔴', '화성 탐사 계획팀', '다음 충은 언제?']],
-  kepler: [['🚀', '로켓 연구소', '궤도 계산 의뢰'], ['☄️', '혜성 추적자', '혜성의 속력'], ['🛰️', '인공위성 관제소', '궤도 주기 문의']],
-  eclgal: [['🌌', '은하 지도 제작팀', '은하 좌표로 바꿔 주세요'], ['🏺', '고대 천문 기록 연구소', '세차로 변한 별의 위치'], ['🌠', '유성 관측 모임', '황도 근처 찾기']],
+  celestial: [['이웃 농부', '밤하늘 길잡이 부탁'], ['동네 꼬마', '하늘에 그어진 선이 궁금해요'], ['별 사진가', '촬영 구도를 잡아 주세요'], ['천문 동아리 신입생', '천구 모형 만들기']],
+  horizon: [['망원경 동호회', '망원경을 겨눌 곳을 알려 주세요'], ['등산객', '별로 방향 찾기'], ['별 사진가', '고도와 방위를 맞춰 주세요'], ['캠핑장 관리인', '별 보기 좋은 방향 안내']],
+  equatorial: [['관상감 시간 관리관', '항성시 계산 의뢰'], ['성도 제작자', '별의 주소를 읽어 주세요'], ['위성 추적팀', '적경·적위로 위치 확인'], ['천체 사진 동호회', '적도의 가대 맞추기']],
+  diurnal: [['항해사', '밤바다에서 길 찾기'], ['고산 관측소', '지지 않는 별 찾기'], ['세계 여행자', '위도마다 다른 하늘'], ['극지 연구 기지', '해가 지지 않는 밤']],
+  annual: [['달력 편찬관', '해의 길과 계절'], ['해바라기 농장', '해가 가장 높이 뜨는 날'], ['해시계 장인', '태양시와 항성시'], ['절기 연구회', '24절기와 해의 위치']],
+  sphtrig: [['측량 기사', '구면 삼각형 풀이'], ['원양 항해사', '천측 항법 계산'], ['천문대 연구원', '좌표 변환 의뢰'], ['항공 항법사', '대권 항로 계산']],
+  moon: [['한가위 준비위원회', '보름달 예보'], ['어촌 계장', '달과 물때'], ['일식 원정대', '식 예보 의뢰'], ['밤낚시 동호회', '오늘 밤 달은 언제 뜰까']],
+  planets: [['행성 관측 동아리', '행성이 거꾸로 가요!'], ['고천문 연구가', '옛 기록 속 행성'], ['화성 탐사 계획팀', '다음 충은 언제?'], ['과학관 해설사', '저녁별과 새벽별']],
+  kepler: [['로켓 연구소', '궤도 계산 의뢰'], ['혜성 추적자', '혜성의 속력'], ['인공위성 관제소', '궤도 주기 문의'], ['소행성 감시팀', '근일점 속력 계산']],
+  eclgal: [['은하 지도 제작팀', '은하 좌표로 바꿔 주세요'], ['고대 천문 기록 연구소', '세차로 변한 별의 위치'], ['유성 관측 모임', '황도 근처 찾기'], ['전파 천문대', '은하면 따라가기']],
 };
 
 export const STARTER_LOOK = { skin: 0, hair: 0, hairColor: 0, eyes: 0 };

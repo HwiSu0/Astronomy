@@ -171,7 +171,7 @@ export function tierProgress(st) {
 }
 export function tierLabel(st) {
   const t = TIERS[st.tier], p = tierProgress(st);
-  return p.max ? `${t.icon} ${t.ko}` : `${t.icon} ${t.ko} ${['Ⅲ', 'Ⅱ', 'Ⅰ'][p.division]}`;
+  return p.max ? t.ko : `${t.ko} ${['Ⅲ', 'Ⅱ', 'Ⅰ'][p.division]}`;
 }
 export function promote(st) { st.tier = Math.min(TIERS.length - 1, st.tier + 1); st.board = null; st.examLock = 0; }
 

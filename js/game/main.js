@@ -7,6 +7,7 @@ import * as S from './state.js';
 import * as I from './items.js';
 import { avatarSVG, mentorSVG, sceneSVG, structurePreview, costumeIcon } from './avatar.js';
 import { startSky, stopSky } from './sky.js';
+import { icon, hasIcon } from './icons.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -20,7 +21,10 @@ const save = () => S.save(st);
 const go = (r) => { if (location.hash === '#' + r) render(); else location.hash = r; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const stars = (d) => '★'.repeat(d) + '☆'.repeat(3 - d);
-const skillChip = (k) => `<span class="chip" style="--c:${D.SKILLS[k].color}">${D.SKILLS[k].icon} ${D.SKILLS[k].ko}</span>`;
+const skillChip = (k) => `<span class="chip" style="--c:${D.SKILLS[k].color}">${icon(D.SKILLS[k].icon)}${D.SKILLS[k].ko}</span>`;
+// 의뢰의 아이콘 (옛 저장 자료의 이모지는 개념 아이콘으로 바꿔 보여 준다)
+const reqIcon = (r) => icon(hasIcon(r.icon) ? r.icon : r.skill);
+const reqColor = (r) => (r.kind === 'daily' || r.kind === 'practice' ? D.SKILLS[r.skill].color : 'var(--accent)');
 const myAvatar = (opts) => avatarSVG(st.look, st.wear, opts);
 
 // ------------------------------------------------------------------ 모달·토스트
@@ -54,11 +58,11 @@ function hud() {
   const need = S.xpToNext(st.level), t = D.TIERS[st.tier];
   return `<header class="hud">
     <a class="hud-me" href="#home"><span class="hud-face">${myAvatar({ shadow: false })}</span>
-      <span class="hud-name"><b>${esc(st.name)}</b><span style="color:${t.color}">${S.tierLabel(st)}</span></span></a>
+      <span class="hud-name"><b>${esc(st.name)}</b><span style="color:${t.color}">${icon(t.icon)}${S.tierLabel(st)}</span></span></a>
     <div class="hud-lv"><span>Lv.${st.level}</span><div class="xpbar"><i style="width:${(100 * st.xp / need).toFixed(1)}%"></i></div><small>${st.xp} / ${need} XP</small></div>
-    <div class="hud-pill" title="별가루: 의뢰를 해결하면 모이며 장비와 코스튬을 사는 데 쓴다">✦ ${st.dust}</div>
-    <div class="hud-pill" title="연속 학습 일수">🔥 ${st.streak.count}</div>
-    <a class="hud-pill hud-btn" href="#settings" title="설정·백업">⚙️</a>
+    <div class="hud-pill dust" title="별가루: 의뢰를 해결하면 모이며 장비와 코스튬을 사는 데 쓴다">${icon('dust')}${st.dust}</div>
+    <div class="hud-pill streak" title="연속 학습 일수">${icon('flame')}${st.streak.count}</div>
+    <a class="hud-pill hud-btn" href="#settings" title="설정·백업" aria-label="설정·백업">${icon('gear')}</a>
   </header>`;
 }
 function nav(active) {
@@ -68,10 +72,10 @@ function nav(active) {
   const open = board.requests.filter((r) => r.status === 'open').length;
   const tp = S.tierProgress(st);
   const items = [
-    ['home', '🏠', '천문대'], ['board', '📋', '의뢰', open], ['mentors', '🎓', '손님', arrived ? '!' : 0],
-    ['shop', '🛠️', '장비', buyable ? '!' : 0], ['wardrobe', '👕', '옷장'], ['tiers', '🏅', '티어', tp.eligible && !st.examLock ? '!' : 0],
+    ['home', 'home', '천문대'], ['board', 'board', '의뢰', open], ['mentors', 'mentor', '손님', arrived ? '!' : 0],
+    ['shop', 'telescope', '장비', buyable ? '!' : 0], ['wardrobe', 'hanger', '옷장'], ['tiers', 'medal', '티어', tp.eligible && !st.examLock ? '!' : 0],
   ];
-  return `<nav class="gnav">${items.map(([r, ic, t, b]) => `<a href="#${r}" class="${active === r ? 'on' : ''}"><span class="ic">${ic}</span><span>${t}</span>${b ? `<i class="badge">${b}</i>` : ''}</a>`).join('')}</nav>`;
+  return `<nav class="gnav">${items.map(([r, ic, t, b]) => `<a href="#${r}" class="${active === r ? 'on' : ''}">${icon(ic)}<span>${t}</span>${b ? `<i class="badge">${b}</i>` : ''}</a>`).join('')}</nav>`;
 }
 function page(active, body) {
   app.innerHTML = hud() + `<main class="screen screen-${active}">${body}</main>` + nav(active);
@@ -123,7 +127,7 @@ function renderCreate(first) {
         </div>
       </div>
       <div class="row-btns">
-        <button class="gbtn primary big" id="cGo">${first ? '천문대 열기 ✦' : '저장'}</button>
+        <button class="gbtn primary big" id="cGo">${first ? '천문대 열기' : '저장'}</button>
         ${first ? '<button class="gbtn" id="cImport">백업 코드로 이어하기</button>' : '<a class="gbtn" href="#settings">취소</a>'}
       </div>
     </div></main>`;
@@ -195,17 +199,17 @@ function renderHome() {
   const owned = st.equipment.length;
   page('home', `
     <div class="scene-wrap">${sceneSVG(st.equipment)}
-      <div class="hero" title="${esc(st.name)}">${myAvatar()}</div>
+      <div class="scene-hero" title="${esc(st.name)}">${myAvatar()}</div>
       <div class="bubble">${goal()}</div>
       <div class="scene-tag">${esc(st.name)}의 천문대 · 장비 ${owned} / ${D.EQUIPMENT.length}</div>
     </div>
     <div class="home-grid">
-      <a class="hcard" href="#board"><span class="hc-ic">📋</span><b>오늘의 의뢰</b><small>${open ? `${open}건 남음` : '모두 해결! 추가 의뢰 받기'}</small></a>
-      <a class="hcard" href="#tiers"><span class="hc-ic">${D.TIERS[st.tier].icon}</span><b>${S.tierLabel(st)}</b><small>${tp.max ? '최고 티어' : `${tp.next.ko}까지 ${(tp.frac * 100).toFixed(0)}%`}</small><span class="mini-bar"><i style="width:${(tp.frac * 100).toFixed(0)}%"></i></span></a>
-      <a class="hcard" href="#mentors"><span class="hc-ic">🎓</span><b>손님 천문학자</b><small>${D.MENTOR_ORDER.filter((id) => S.mentorStatus(st, id) === 'done').length} / ${D.MENTOR_ORDER.length}명의 코스튬</small></a>
-      <a class="hcard" href="#labs"><span class="hc-ic">🔭</span><b>관측소</b><small>3D 천구·행성·달·케플러 실험실</small></a>
-      <a class="hcard" href="notes.html"><span class="hc-ic">📚</span><b>도서관</b><small>개념 노트 (기본 + 올림피아드 심화)</small></a>
-      ${stale.length ? `<a class="hcard warn" href="#tiers"><span class="hc-ic">⏰</span><b>복습할 때예요</b><small>${stale.map((k) => D.SKILLS[k].ko).join(', ')} — 7일 넘게 안 풀었어요</small></a>` : ''}
+      <a class="hcard" href="#board"><span class="hc-ic">${icon('board')}</span><b>오늘의 의뢰</b><small>${open ? `${open}건 남음` : '모두 해결! 추가 의뢰 받기'}</small></a>
+      <a class="hcard" href="#tiers"><span class="hc-ic" style="color:${D.TIERS[st.tier].color}">${icon(D.TIERS[st.tier].icon)}</span><b>${S.tierLabel(st)}</b><small>${tp.max ? '최고 티어' : `${tp.next.ko}까지 ${(tp.frac * 100).toFixed(0)}%`}</small><span class="mini-bar"><i style="width:${(tp.frac * 100).toFixed(0)}%"></i></span></a>
+      <a class="hcard" href="#mentors"><span class="hc-ic">${icon('mentor')}</span><b>손님 천문학자</b><small>${D.MENTOR_ORDER.filter((id) => S.mentorStatus(st, id) === 'done').length} / ${D.MENTOR_ORDER.length}명의 코스튬</small></a>
+      <a class="hcard" href="#labs"><span class="hc-ic">${icon('telescope')}</span><b>관측소</b><small>3D 천구·행성·달·케플러 실험실</small></a>
+      <a class="hcard" href="notes.html"><span class="hc-ic">${icon('book')}</span><b>도서관</b><small>개념 노트 (기본 + 올림피아드 심화)</small></a>
+      ${stale.length ? `<a class="hcard warn" href="#tiers"><span class="hc-ic">${icon('clock')}</span><b>복습할 때예요</b><small>${stale.map((k) => D.SKILLS[k].ko).join(', ')} — 7일 넘게 안 풀었어요</small></a>` : ''}
     </div>`);
 }
 
@@ -213,9 +217,9 @@ function renderHome() {
 function reqCard(r) {
   const done = r.status === 'done';
   return `<button class="reqcard ${done ? 'done' : ''}" data-req="${r.id}" ${done ? 'disabled' : ''}>
-    <span class="rq-ic">${r.icon}</span>
-    <span class="rq-main"><small>${esc(r.client)}</small><b>${esc(r.title)}</b><span class="rq-tags">${skillChip(r.skill)}<span class="diff">${stars(r.d)}</span><span class="cnt">${r.items.length}문제</span>${r.items.some((x) => x.t === 'sky') ? '<span class="cnt">🌌 하늘 미션</span>' : ''}</span></span>
-    <span class="rq-rw">${done ? `<span class="got">${'⭐'.repeat(r.stars || 0) || '✓'}</span>` : `✦ ${r.reward.dust}`}</span>
+    <span class="rq-ic" style="--c:${reqColor(r)}">${reqIcon(r)}</span>
+    <span class="rq-main"><small>${esc(r.client)}</small><b>${esc(r.title)}</b><span class="rq-tags">${skillChip(r.skill)}<span class="diff">${stars(r.d)}</span><span class="cnt">${r.items.length}문제</span>${r.items.some((x) => x.t === 'sky') ? `<span class="cnt">${icon('sky')}하늘 미션</span>` : ''}</span></span>
+    <span class="rq-rw">${done ? `<span class="got">${'★'.repeat(r.stars || 0) || '완료'}</span>` : `✦ ${r.reward.dust}`}</span>
   </button>`;
 }
 function renderBoard() {
@@ -223,8 +227,8 @@ function renderBoard() {
   const tp = S.tierProgress(st);
   const allDone = board.requests.every((r) => r.status === 'done');
   page('board', `
-    <div class="sec-head"><h2>📋 의뢰 게시판</h2><small>${board.date} · 약한 개념의 의뢰가 더 자주 들어와요</small></div>
-    ${tp.eligible ? `<div class="exam-banner ${st.examLock ? 'lock' : ''}"><span>${tp.next.icon}</span><div><b>${tp.next.ko} 승급 시험</b><small>${st.examLock ? `의뢰 ${st.examLock}건을 더 해결하면 다시 도전할 수 있어요` : '조건을 모두 채웠어요! 6문제 중 80% 이상이면 합격'}</small></div>${st.examLock ? '' : '<button class="gbtn primary" id="examGo">도전</button>'}</div>` : ''}
+    <div class="sec-head"><h2>${icon('board')}의뢰 게시판</h2><small>${board.date} · 약한 개념의 의뢰가 더 자주 들어와요</small></div>
+    ${tp.eligible ? `<div class="exam-banner ${st.examLock ? 'lock' : ''}"><span class="eb-ic" style="color:${tp.next.color}">${icon(tp.next.icon)}</span><div><b>${tp.next.ko} 승급 시험</b><small>${st.examLock ? `의뢰 ${st.examLock}건을 더 해결하면 다시 도전할 수 있어요` : '조건을 모두 채웠어요! 6문제 중 80% 이상이면 합격'}</small></div>${st.examLock ? '' : '<button class="gbtn primary" id="examGo">도전</button>'}</div>` : ''}
     <div class="req-list">${board.requests.map(reqCard).join('')}</div>
     ${allDone ? '<div class="center"><button class="gbtn primary big" id="moreReq">추가 의뢰 받기</button></div>' : ''}
     <p class="hint center">의뢰를 해결하면 경험치(캐릭터 레벨)와 별가루를 받고, 문제의 개념 숙련도가 오릅니다. 어려운(★★★) 문제를 풀어야 숙련도가 끝까지 오릅니다.</p>`);
@@ -245,8 +249,8 @@ function renderMission() {
   const { req, idx, items, results } = mission;
   const item = items[idx];
   app.innerHTML = `<main class="mission ${item.t === 'sky' ? 'is-sky' : ''}">
-    <div class="m-head"><button class="gbtn small" id="mQuit">✕ 그만두기</button>
-      <div class="m-title">${req.icon} <b>${esc(req.title)}</b> <small>${esc(req.client)}</small></div>
+    <div class="m-head"><button class="gbtn small" id="mQuit">${icon('close')}그만두기</button>
+      <div class="m-title"><span style="color:${reqColor(req)}">${reqIcon(req)}</span><b>${esc(req.title)}</b> <small>${esc(req.client)}</small></div>
       <div class="m-dots">${items.map((_, i) => `<i class="${i < idx ? (results[i].score >= 0.5 ? 'ok' : 'no') : i === idx ? 'cur' : ''}"></i>`).join('')}</div></div>
     <div class="m-body" id="mBody"></div></main>`;
   $('#mQuit').addEventListener('click', async () => {
@@ -255,7 +259,7 @@ function renderMission() {
   });
   const body = $('#mBody');
   const head = `<div class="q-meta">${skillChip(item.skill)}<span class="diff">${stars(item.d)}</span><span>${idx + 1} / ${items.length}</span></div>`;
-  const nextBtn = () => `<button class="gbtn primary big" id="mNext">${idx + 1 < items.length ? '다음 문제 ▶' : '결과 보기 ✦'}</button>`;
+  const nextBtn = () => `<button class="gbtn primary big" id="mNext">${idx + 1 < items.length ? '다음 문제 →' : '결과 보기'}</button>`;
   const after = (score, fbHtml, box) => {
     const delta = S.updateMastery(st, item.skill, item.d, score);
     const xp = Math.round((6 + 6 * item.d) * score);
@@ -327,7 +331,7 @@ async function finishMission() {
   }
   st.dust += dust;
   const lv = S.addXP(st, xp);
-  S.pushLog(st, `${req.title} — ${'⭐'.repeat(starsN) || '도전'} (+${xp} XP)`);
+  S.pushLog(st, `${req.title} — ${'★'.repeat(starsN) || '도전'} (+${xp} XP)`);
   save();
   // 개념별 숙련도 변화 합치기
   const agg = {};
@@ -338,7 +342,7 @@ async function finishMission() {
   for (const e of events) {
     if (e.type === 'tier') {
       const t = D.TIERS[st.tier];
-      await modal(`<div class="tier-up"><span class="big-ic">${t.icon}</span><h2>${t.ko} 티어 승급!</h2><p>${t.en} — 천문 협회가 당신의 실력을 인정했습니다.</p>${D.EQUIPMENT.filter((e2) => e2.tier === st.tier).map((e2) => `<p class="hint">새로 들일 수 있는 장비: <b>${e2.ko}</b></p>`).join('')}</div>`, [{ label: '멋져요!', primary: true }], 'celebrate');
+      await modal(`<div class="tier-up"><span class="big-ic" style="--c:${t.color}">${icon(t.icon)}</span><h2>${t.ko} 티어 승급!</h2><p>${t.en} — 천문 협회가 당신의 실력을 인정했습니다.</p>${D.EQUIPMENT.filter((e2) => e2.tier === st.tier).map((e2) => `<p class="hint">새로 들일 수 있는 장비: <b>${e2.ko}</b></p>`).join('')}</div>`, [{ label: '멋져요!', primary: true }], 'celebrate');
     }
     if (e.type === 'mentor') {
       const m = D.MENTORS[e.id];
@@ -350,7 +354,7 @@ async function finishMission() {
   }
   for (const L of lv.levels) {
     const cos = lv.costumes.filter((c) => D.COSTUMES[c].lv === L);
-    await modal(`<div class="tier-up"><span class="big-ic">⬆️</span><h2>레벨 ${L}!</h2><p>별가루 +30</p>${cos.map((c) => `<div class="cos-reward">${costumeIcon(c, D.COSTUMES[c].slot, st.look)}<b>${D.COSTUMES[c].ko}</b>${D.COSTUMES[c].note ? `<small>${D.COSTUMES[c].note}</small>` : ''}</div>`).join('')}</div>`, [{ label: '좋아요', primary: true }], 'celebrate');
+    await modal(`<div class="tier-up"><span class="big-ic">${icon('up')}</span><h2>레벨 ${L}!</h2><p>별가루 +30</p>${cos.map((c) => `<div class="cos-reward">${costumeIcon(c, D.COSTUMES[c].slot, st.look)}<b>${D.COSTUMES[c].ko}</b>${D.COSTUMES[c].note ? `<small>${D.COSTUMES[c].note}</small>` : ''}</div>`).join('')}</div>`, [{ label: '좋아요', primary: true }], 'celebrate');
   }
 }
 function renderResult() {
@@ -358,7 +362,7 @@ function renderResult() {
   const title = r.req.kind === 'exam' ? (r.verdict === 'pass' ? '승급 시험 합격!' : '승급 시험 불합격') : r.req.kind === 'mentor' ? (r.verdict === 'pass' ? '도전 성공!' : '도전 실패') : '의뢰 완료!';
   page('board', `<div class="result">
     <div class="res-head"><div class="res-av">${myAvatar()}</div><div><h2>${title}</h2><div class="res-stars">${[0, 1, 2].map((i) => `<span class="${i < r.starsN ? 'on' : ''}">★</span>`).join('')}</div><p>정답률 ${(r.ratio * 100).toFixed(0)}%</p></div></div>
-    <div class="res-gains"><div><b>+${r.xp}</b><small>경험치</small></div><div><b>+${r.dust}</b><small>별가루 ✦</small></div>${r.events.some((e) => e.type === 'streak') ? '<div><b>🔥 ' + st.streak.count + '일</b><small>연속 학습 (+20✦)</small></div>' : ''}</div>
+    <div class="res-gains"><div><b>+${r.xp}</b><small>경험치</small></div><div><b>+${r.dust}</b><small>별가루</small></div>${r.events.some((e) => e.type === 'streak') ? `<div><b>${st.streak.count}일</b><small>연속 학습 (별가루 +20)</small></div>` : ''}</div>
     <h4>숙련도 변화</h4>
     <div class="res-skills">${Object.entries(r.agg).map(([k, dlt]) => `<div class="skillrow">${skillChip(k)}<div class="sbar"><i style="width:${st.mastery[k]}%;background:${D.SKILLS[k].color}"></i></div><b>${st.mastery[k].toFixed(0)}</b><span class="${dlt >= 0 ? 'up' : 'down'}">${dlt >= 0 ? '▲' : '▼'}${Math.abs(dlt).toFixed(1)}</span></div>`).join('')}</div>
     ${r.verdict === 'fail' && r.req.kind === 'exam' ? '<p class="fb bad">80% 이상이 필요해요. 의뢰 2건을 해결한 뒤 다시 도전할 수 있어요. 틀린 개념을 도서관에서 복습해 보세요.</p>' : ''}
@@ -369,12 +373,12 @@ function renderResult() {
 
 // ------------------------------------------------------------------ 손님 (천문학자)
 function renderMentors() {
-  page('mentors', `<div class="sec-head"><h2>🎓 손님 천문학자</h2><small>장비를 들이면 그 장비와 인연 있는 천문학자가 찾아와 강의를 하고, 도전을 통과하면 자신의 옷을 물려줍니다.</small></div>
+  page('mentors', `<div class="sec-head"><h2>${icon('mentor')}손님 천문학자</h2><small>장비를 들이면 그 장비와 인연 있는 천문학자가 찾아와 강의를 하고, 도전을 통과하면 자신의 옷을 물려줍니다.</small></div>
     <div class="mentor-grid">${D.MENTOR_ORDER.map((id) => {
       const m = D.MENTORS[id], s = S.mentorStatus(st, id), eq = D.EQUIPMENT.find((e) => e.mentor === id);
       return `<a class="mcard ${s}" href="${s === 'away' ? '#shop' : '#mentor/' + id}"><div class="mc-av">${s === 'away' ? `<div class="silhouette">${mentorSVG(id)}</div>` : mentorSVG(id)}</div>
         <b>${s === 'away' ? '???' : m.ko}</b><small>${s === 'away' ? `${josa(eq.ko, '을', '를')} 들이면 찾아옴` : m.era}</small>
-        <span class="mstate">${{ away: '🔒 아직 오지 않음', arrived: '✨ 새 손님!', met: '📜 도전 대기', done: '✅ 코스튬 획득' }[s]}</span></a>`;
+        <span class="mstate">${{ away: '아직 오지 않음', arrived: '새 손님!', met: '도전 대기', done: '코스튬 받음' }[s]}</span></a>`;
     }).join('')}</div>`);
 }
 function renderMentor(id) {
@@ -384,7 +388,7 @@ function renderMentor(id) {
   let step = 0;
   page('mentors', `<div class="mentor-page">
     <div class="mp-left"><div class="mp-av">${mentorSVG(id)}</div><h2>${m.ko}</h2><small>${m.era}</small><p class="bio">${m.bio}</p>
-      <div class="mp-cos">${Object.values(m.costume).filter((c) => c && c !== 'hat_none').map((c) => `<span class="${st.owned.includes(c) ? 'own' : ''}">${st.owned.includes(c) ? '✅' : '🎁'} ${D.COSTUMES[c].ko}</span>`).join('')}</div></div>
+      <div class="mp-cos">${Object.values(m.costume).filter((c) => c && c !== 'hat_none').map((c) => `<span class="${st.owned.includes(c) ? 'own' : ''}">${icon(st.owned.includes(c) ? 'check' : 'hanger')}${D.COSTUMES[c].ko}</span>`).join('')}</div></div>
     <div class="mp-right">
       <div class="lesson" id="lesson"></div>
       <div class="row-btns" id="lessonBtns"></div>
@@ -393,8 +397,8 @@ function renderMentor(id) {
     $('#lesson').innerHTML = m.lesson.slice(0, step + 1).map((t, i) => `<div class="say ${i === step ? 'new' : ''}"><span class="who">${m.ko}</span>${t}</div>`).join('');
     const last = step >= m.lesson.length - 1;
     $('#lessonBtns').innerHTML = last
-      ? `<button class="gbtn primary big" id="chGo">${s === 'done' ? '다시 도전하기' : `도전하기 (${m.challenge.n}문제, ${Math.round((m.challenge.n * 0.75 + 0.49))}개 이상 정답)`}</button><a class="gbtn" href="${m.lab}">🔭 실험실에서 직접 보기</a>`
-      : `<button class="gbtn primary big" id="lsNext">다음 ▶</button><button class="gbtn" id="lsAll">모두 보기</button>`;
+      ? `<button class="gbtn primary big" id="chGo">${s === 'done' ? '다시 도전하기' : `도전하기 (${m.challenge.n}문제, ${Math.round((m.challenge.n * 0.75 + 0.49))}개 이상 정답)`}</button><a class="gbtn" href="${m.lab}">${icon('telescope')}실험실에서 직접 보기</a>`
+      : `<button class="gbtn primary big" id="lsNext">다음 →</button><button class="gbtn" id="lsAll">모두 보기</button>`;
     if (last && s === 'arrived') { st.mentors[id] = 'met'; save(); }
     if ($('#lsNext')) $('#lsNext').addEventListener('click', () => { step++; showStep(); });
     if ($('#lsAll')) $('#lsAll').addEventListener('click', () => { step = m.lesson.length - 1; showStep(); });
@@ -411,8 +415,8 @@ function renderShop(tab = 'equip') {
     const m = D.MENTORS[e.mentor];
     return `<div class="eqcard ${s.state}"><div class="eq-pre">${structurePreview(e.id)}</div>
       <div class="eq-main"><b>${e.ko}</b><p>${e.desc}</p>
-        <div class="eq-tags">${e.skills.map(skillChip).join('')}${e.id === 'e8' ? '<span class="chip" style="--c:#8fb6ff">🏆 모든 개념 심화</span>' : ''}<span class="chip" style="--c:#cfd8ff">🎓 ${m.ko}</span></div>
-        <small class="why">${s.state === 'owned' ? '✅ 보유 중' : s.why || `${D.TIERS[e.tier].ko} 티어 이상`}</small></div>
+        <div class="eq-tags">${e.skills.map(skillChip).join('')}${e.id === 'e8' ? '<span class="chip" style="--c:var(--accent)">모든 개념 심화</span>' : ''}<span class="chip" style="--c:var(--muted)">${icon('mentor')}${m.ko}</span></div>
+        <small class="why">${s.state === 'owned' ? '보유 중' : s.why || `${D.TIERS[e.tier].ko} 티어 이상`}</small></div>
       <div class="eq-buy">${s.state === 'owned' ? '' : `<button class="gbtn ${s.state === 'buyable' ? 'primary' : ''}" data-buy="${e.id}" ${s.state === 'buyable' ? '' : 'disabled'}>✦ ${e.cost}</button>`}</div></div>`;
   }).join('');
   const shopCos = Object.entries(D.COSTUMES).filter(([, c]) => c.src === 'shop');
@@ -420,7 +424,7 @@ function renderShop(tab = 'equip') {
     const own = st.owned.includes(id);
     return `<div class="cos-cell ${own ? 'own' : ''}"><div class="cos-ic">${costumeIcon(id, c.slot, st.look)}</div><b>${c.ko}</b><small>${D.SLOTS[c.slot]}${c.note ? ` · ${c.note}` : ''}</small>${own ? '<span class="got">보유</span>' : `<button class="gbtn small ${st.dust >= c.price ? 'primary' : ''}" data-cbuy="${id}" ${st.dust >= c.price ? '' : 'disabled'}>✦ ${c.price}</button>`}</div>`;
   }).join('')}</div>`;
-  page('shop', `<div class="sec-head"><h2>🛠️ 장비와 상점</h2><small>장비를 들이면 새 개념의 의뢰가 들어오고 손님이 찾아옵니다. 장비마다 필요한 티어가 있어요.</small></div>
+  page('shop', `<div class="sec-head"><h2>${icon('telescope')}장비와 상점</h2><small>장비를 들이면 새 개념의 의뢰가 들어오고 손님이 찾아옵니다. 장비마다 필요한 티어가 있어요.</small></div>
     <div class="seg"><a href="#shop/equip" class="${tab === 'equip' ? 'on' : ''}">천문대 장비</a><a href="#shop/cos" class="${tab === 'cos' ? 'on' : ''}">코스튬 상점</a></div>
     ${tab === 'cos' ? cosHtml : `<div class="eq-list">${eqHtml}</div>`}`);
   $$('[data-buy]').forEach((b) => b.addEventListener('click', async () => {
@@ -452,7 +456,7 @@ function renderWardrobe(slot = 'outfit') {
   const list = Object.entries(D.COSTUMES).filter(([, c]) => c.slot === slot);
   const ownedN = Object.keys(D.COSTUMES).filter((k) => st.owned.includes(k) && D.COSTUMES[k].src !== 'start').length;
   const total = Object.values(D.COSTUMES).filter((c) => c.src !== 'start').length;
-  page('wardrobe', `<div class="sec-head"><h2>👕 옷장</h2><small>모은 코스튬 ${ownedN} / ${total}</small></div>
+  page('wardrobe', `<div class="sec-head"><h2>${icon('hanger')}옷장</h2><small>모은 코스튬 ${ownedN} / ${total}</small></div>
     <div class="wardrobe"><div class="wd-preview">${myAvatar()}</div>
     <div class="wd-right"><div class="seg">${Object.entries(D.SLOTS).map(([k, v]) => `<a href="#wardrobe/${k}" class="${k === slot ? 'on' : ''}">${v}</a>`).join('')}</div>
       <div class="cos-grid">${list.map(([id, c]) => {
@@ -467,20 +471,20 @@ function renderTiers() {
   const tp = S.tierProgress(st);
   const unlocked = S.unlockedSkills(st);
   const stale = new Set(S.staleSkills(st));
-  const ladder = D.TIERS.map((t, i) => `<div class="tstep ${i < st.tier ? 'past' : i === st.tier ? 'cur' : ''}" style="--c:${t.color}"><span class="ti">${t.icon}</span><b>${t.ko}</b>${i === st.tier && !tp.max ? `<small>${D.DIVISIONS[tp.division]}</small>` : ''}</div>`).join('<i class="tline"></i>');
-  const reqs = tp.max ? '<p>최고 티어에 올랐어요! 은하급 별지기입니다. 🌌</p>' : `
-    <div class="req-box"><div class="rb-head"><b>${tp.next.icon} ${tp.next.ko} 승급 조건</b><span>${(tp.frac * 100).toFixed(0)}%</span></div>
-    ${tp.reqs.map((r) => `<div class="skillrow ${r.ok ? 'ok' : ''}">${skillChip(r.skill)}<div class="sbar"><i style="width:${Math.min(100, r.cur)}%;background:${D.SKILLS[r.skill].color}"></i><em style="left:${r.need}%"></em></div><b>${r.cur.toFixed(0)}/${r.need}</b>${r.locked ? '<span class="lock">🔒 장비 필요</span>' : r.ok ? '<span class="up">✓</span>' : ''}</div>`).join('')}
+  const ladder = D.TIERS.map((t, i) => `<div class="tstep ${i < st.tier ? 'past' : i === st.tier ? 'cur' : ''}" style="--c:${t.color}">${icon(t.icon)}<b>${t.ko}</b>${i === st.tier && !tp.max ? `<small>${D.DIVISIONS[tp.division]}</small>` : ''}</div>`).join('<i class="tline"></i>');
+  const reqs = tp.max ? '<p>최고 티어에 올랐어요! 은하급 별지기입니다.</p>' : `
+    <div class="req-box"><div class="rb-head"><b style="color:${tp.next.color}">${icon(tp.next.icon)}<span>${tp.next.ko} 승급 조건</span></b><span>${(tp.frac * 100).toFixed(0)}%</span></div>
+    ${tp.reqs.map((r) => `<div class="skillrow ${r.ok ? 'ok' : ''}">${skillChip(r.skill)}<div class="sbar"><i style="width:${Math.min(100, r.cur)}%;background:${D.SKILLS[r.skill].color}"></i><em style="left:${r.need}%"></em></div><b>${r.cur.toFixed(0)}/${r.need}</b>${r.locked ? `<span class="lock">${icon('lock')}장비 필요</span>` : r.ok ? '<span class="up">✓</span>' : ''}</div>`).join('')}
     <div class="center">${tp.eligible ? (st.examLock ? `<p class="hint">의뢰 ${st.examLock}건을 더 해결하면 재도전할 수 있어요.</p>` : '<button class="gbtn primary big" id="examGo">승급 시험 보기 (6문제, 80% 합격)</button>') : '<p class="hint">조건을 모두 채우면 승급 시험을 볼 수 있어요. 티어는 한번 오르면 내려가지 않아요.</p>'}</div></div>`;
   const acc = st.stats.answered ? (100 * st.stats.correct / st.stats.answered).toFixed(0) : '-';
-  page('tiers', `<div class="sec-head"><h2>🏅 티어와 숙련도</h2><small>경험치는 노력, 티어는 실력! 숙련도는 정답이면 오르고 오답이면 조금 내려가며, 난이도가 높은 문제일수록 더 높이 올라갑니다 (★ 60 · ★★ 85 · ★★★ 100까지).</small></div>
+  page('tiers', `<div class="sec-head"><h2>${icon('medal')}티어와 숙련도</h2><small>경험치는 노력, 티어는 실력! 숙련도는 정답이면 오르고 오답이면 조금 내려가며, 난이도가 높은 문제일수록 더 높이 올라갑니다 (★ 60 · ★★ 85 · ★★★ 100까지).</small></div>
     <div class="ladder">${ladder}</div>
     ${reqs}
     <h3>개념별 숙련도</h3>
     <div class="skill-list">${D.SKILL_KEYS.map((k) => {
       const sk = D.SKILLS[k], open = unlocked.has(k), eq = D.EQUIPMENT.find((e) => e.skills.includes(k));
       return `<div class="skillrow big ${open ? '' : 'locked'}">${skillChip(k)}<div class="sbar"><i style="width:${st.mastery[k]}%;background:${sk.color}"></i></div><b>${st.mastery[k].toFixed(0)}</b>
-        ${open ? `<button class="gbtn small" data-prac="${k}">연습</button>${stale.has(k) ? '<span class="lock">⏰ 복습</span>' : ''}` : `<span class="lock">🔒 ${eq ? eq.ko : ''}</span>`}<small class="sk-desc">${sk.desc}</small></div>`;
+        <span class="sk-act">${open ? `<button class="gbtn small" data-prac="${k}">연습</button>${stale.has(k) ? `<span class="lock">${icon('clock')}복습</span>` : ''}` : `<span class="lock">${icon('lock')}${eq ? eq.ko : ''}</span>`}</span><small class="sk-desc">${sk.desc}</small></div>`;
     }).join('')}</div>
     <h3>기록</h3>
     <div class="stats"><div><b>${st.stats.answered}</b><small>푼 문제</small></div><div><b>${acc}%</b><small>정답률</small></div><div><b>${st.stats.requests}</b><small>해결한 의뢰</small></div><div><b>${st.stats.skyN}</b><small>하늘 미션</small></div><div><b>${st.streak.count}일</b><small>연속 학습</small></div></div>
@@ -492,23 +496,23 @@ function renderTiers() {
 // ------------------------------------------------------------------ 관측소 (기존 실험실)
 function renderLabs() {
   const labs = [
-    ['celestial.html', '🌐', '천구·좌표계 실험실', '3D 천구에서 지평·적도·황도·은하 좌표계와 일주 운동, 천문 삼각형, 세차 운동 (학습 가이드 16단계)', 'e0'],
-    ['planets.html', '🪐', '행성의 운동 실험실', '실제 궤도로 내합·외합·충·구, 역행 원리 그림, 회합 주기', 'e3'],
-    ['moon.html', '🌓', '달의 운동 실험실', '위상과 월출 시각, 항성월·삭망월, 백도와 일식·월식 예보', 'e3'],
-    ['kepler.html', '⭕', '케플러 법칙 실험실', '면적 속도, 케플러 방정식, 활력 방정식, 조화 법칙', 'e5'],
-    ['training.html', '🎯', '자유 훈련장', '점수 부담 없이 하늘에서 좌표 찾기·읽기, 계산 문제, 퀴즈를 마음껏', 'e0'],
-    ['notes.html', '📚', '도서관 (개념 노트)', '천구부터 달의 운동까지, 기본 개념과 올림피아드 심화 정리', 'e0'],
+    ['celestial.html', 'celestial', '천구·좌표계 실험실', '3D 천구에서 지평·적도·황도·은하 좌표계와 일주 운동, 천문 삼각형, 세차 운동 (학습 가이드 16단계)', 'e0'],
+    ['planets.html', 'planets', '행성의 운동 실험실', '실제 궤도로 내합·외합·충·구, 역행 원리 그림, 회합 주기', 'e3'],
+    ['moon.html', 'moon', '달의 운동 실험실', '위상과 월출 시각, 항성월·삭망월, 백도와 일식·월식 예보', 'e3'],
+    ['kepler.html', 'kepler', '케플러 법칙 실험실', '면적 속도, 케플러 방정식, 활력 방정식, 조화 법칙', 'e5'],
+    ['training.html', 'sky', '자유 훈련장', '점수 부담 없이 하늘에서 좌표 찾기·읽기, 계산 문제, 퀴즈를 마음껏', 'e0'],
+    ['notes.html', 'book', '도서관 (개념 노트)', '천구부터 달의 운동까지, 기본 개념과 올림피아드 심화 정리', 'e0'],
   ];
-  page('home', `<div class="sec-head"><h2>🔭 관측소</h2><small>천문대의 실험 기구들입니다. 자유롭게 탐구할 수 있고, 손님 강의에서도 연결됩니다.</small></div>
+  page('home', `<div class="sec-head"><h2>${icon('telescope')}관측소</h2><small>천문대의 실험 기구들입니다. 자유롭게 탐구할 수 있고, 손님 강의에서도 연결됩니다.</small></div>
     <div class="lab-list">${labs.map(([href, ic, t, d, eq]) => {
       const has = st.equipment.includes(eq);
-      return `<a class="hcard lab ${has ? '' : 'dim'}" href="${href}"><span class="hc-ic">${ic}</span><b>${t}</b><small>${d}</small>${has ? '' : `<small class="lock">추천: ‘${D.EQUIPMENT.find((e) => e.id === eq).ko}’ 이후</small>`}</a>`;
+      return `<a class="hcard lab ${has ? '' : 'dim'}" href="${href}"><span class="hc-ic">${icon(ic)}</span><b>${t}</b><small>${d}</small>${has ? '' : `<small class="lock">추천: ‘${D.EQUIPMENT.find((e) => e.id === eq).ko}’ 이후</small>`}</a>`;
     }).join('')}</div>`);
 }
 
 // ------------------------------------------------------------------ 설정·백업
 function renderSettings() {
-  page('home', `<div class="sec-head"><h2>⚙️ 설정과 백업</h2></div>
+  page('home', `<div class="sec-head"><h2>${icon('gear')}설정과 백업</h2></div>
     <div class="set-grid">
       <div class="set-box"><h3>내 별지기</h3><div class="set-av">${myAvatar()}</div><p><b>${esc(st.name)}</b> · Lv.${st.level} · ${S.tierLabel(st)}</p><a class="gbtn" href="#create">이름·모습 바꾸기</a></div>
       <div class="set-box"><h3>백업 코드 만들기</h3><p class="hint">진행 상황은 이 브라우저에만 저장됩니다. 다른 기기로 옮기거나 혹시 모를 삭제에 대비해 코드를 복사해 두세요.</p>
